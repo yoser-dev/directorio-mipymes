@@ -2,6 +2,7 @@ package com.mipymes.directorio;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebResourceRequest;
@@ -25,14 +26,23 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                if ("tel".equals(u.getScheme())) {
+                String sc = u.getScheme();
+                if ("tel".equals(sc)) {
                     startActivity(new Intent(Intent.ACTION_DIAL, u));
+                    return true;
+                }
+                if ("http".equals(sc) || "https".equals(sc) || "geo".equals(sc)) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, u));
+                    } catch (Exception e) { /* sin aplicación disponible */ }
                     return true;
                 }
                 return false;
             }
         });
-        web.loadUrl("file:///android_asset/index.html");
+        boolean dark = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        web.loadUrl("file:///android_asset/index.html?dark=" + (dark ? 1 : 0));
     }
 
     @Override
