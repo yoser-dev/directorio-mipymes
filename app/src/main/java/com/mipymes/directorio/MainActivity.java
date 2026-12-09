@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                if (!r.isForMainFrame()) return false;
                 Uri u = r.getUrl();
                 String sc = u.getScheme();
                 if ("tel".equals(sc)) {
